@@ -1,0 +1,35 @@
+# DevMind .gitignore
+
+# Vector Database (Personal embedded vector store)
+vectordb/
+
+# Data Directories (Personal raw/processed portfolio, certs, LinkedIn, repos)
+data/raw/*
+!data/raw/**/.gitkeep
+data/processed/*
+!data/processed/**/.gitkeep
+
+# Environment variables & API keys
+.env
+*.env
+*.pem
+*.key
+*.secret
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+ENV/
+env/
+
+# IDE & OS generated files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
