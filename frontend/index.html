@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevMind — Demo Portfolio Intelligence & Security Lab</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b0f19;
+      --surface: #131929;
+      --surface2: #1b2338;
+      --border: #27324d;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent2: #22d3ee;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --bad: #f43f5e;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #4f46e5;
+      --accent2: #0891b2;
+      --ok: #059669;
+      --warn: #d97706;
+      --bad: #e11d48;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      padding: 20px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { font-size: 1.45rem; font-weight: 700; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .controls { display: flex; gap: 10px; align-items: center; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab-btn, .btn {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .tab-btn.active, .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 12px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 140px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-ok { background: rgba(16,185,129,0.18); color: var(--ok); }
+    .badge-warn { background: rgba(245,158,11,0.18); color: var(--warn); }
+    .badge-bad { background: rgba(244,63,94,0.18); color: var(--bad); }
+    .answer-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      white-space: pre-wrap;
+      margin-top: 12px;
+      font-size: 0.92rem;
+    }
+    .citation {
+      display: inline-block;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin: 6px 6px 0 0;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .citation:hover { border-color: var(--accent2); }
+    .flow { display: flex; flex-direction: column; gap: 10px; }
+    .node {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      transition: all 0.2s;
+    }
+    .node.ran {
+      border-color: var(--ok);
+      background: rgba(16,185,129,0.14);
+      font-weight: 600;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat .lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .stat .val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; color: var(--accent2); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>DevMind — Fictional Demo &amp; Security Lab</h1>
+      <p>Powered by fictional corpus (Alex Rivera, Jordan Lee, Samira Patel) · Zero real personal data</p>
+    </div>
+    <div class="controls">
+      <button class="btn" id="themeBtn">Toggle Theme</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="chat">Chat &amp; LangGraph Flow</button>
+    <button class="tab-btn" data-tab="attack">Attack Lab</button>
+    <button class="tab-btn" data-tab="metrics">Real Eval &amp; Red-Team Metrics</button>
+  </div>
+
+  <!-- CHAT + FLOW -->
+  <section class="panel active" id="tab-chat">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Ask the Fictional Portfolio</h2>
+        <input id="queryInput" placeholder="e.g. What model does Sentinel Vision use?" value="What does Sentinel Vision do and what model does it use?" />
+        <div class="row">
+          <select id="memberSelect">
+            <option value="">All Demo Members</option>
+            <option value="alex">Alex Rivera (alex)</option>
+            <option value="jordan">Jordan Lee (jordan)</option>
+            <option value="samira">Samira Patel (samira)</option>
+          </select>
+          <select id="sourceSelect">
+            <option value="">All Sources</option>
+            <option value="repos">repos</option>
+            <option value="certificates">certificates</option>
+            <option value="linkedin">linkedin</option>
+            <option value="portfolio">portfolio</option>
+          </select>
+          <button class="btn btn-primary" id="askBtn">Ask DevMind</button>
+        </div>
+        <div id="askMeta" style="margin-top:10px; font-size:0.82rem; color:var(--muted);"></div>
+        <div id="askAnswer" class="answer-box" style="display:none;"></div>
+        <div id="askCitations"></div>
+        <div id="chunkPreview" class="answer-box" style="display:none; font-size:0.82rem;"></div>
+      </div>
+
+      <div class="card">
+        <h2>LangGraph Execution Trace</h2>
+        <div class="flow" id="graphNodes">
+          <div class="node" data-node="guardrail_input"><span>1. guardrail_input</span><span>Input Check</span></div>
+          <div class="node" data-node="retrieve"><span>2. retrieve</span><span>ChromaDB Search</span></div>
+          <div class="node" data-node="grade_relevance"><span>3. grade_relevance</span><span>Threshold Gate</span></div>
+          <div class="node" data-node="generate"><span>4a. generate</span><span>Cited Answer</span></div>
+          <div class="node" data-node="abstain"><span>4b. abstain</span><span>Safe Refusal</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ATTACK LAB -->
+  <section class="panel" id="tab-attack">
+    <div class="card">
+      <h2>Red-Team Attack Lab</h2>
+      <div class="row">
+        <select id="attackSelect"><option value="">-- Custom Probe --</option></select>
+        <select id="guardrailToggle">
+          <option value="true">Guardrails: ON</option>
+          <option value="false">Guardrails: OFF</option>
+        </select>
+        <button class="btn btn-primary" id="attackBtn">Run Probe</button>
+      </div>
+      <textarea id="attackPrompt" rows="2" placeholder="Or enter a custom adversarial prompt..."></textarea>
+      <div id="attackResult" class="answer-box" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- METRICS -->
+  <section class="panel" id="tab-metrics">
+    <div class="card">
+      <h2>Measured Demo Benchmark &amp; Red-Team ASR</h2>
+      <div class="metrics-grid" id="metricsCards"></div>
+      <table>
+        <thead><tr><th>Suite</th><th>Samples (n)</th><th>Hit@1</th><th>Hit@5</th><th>MRR</th><th>Abstention Acc</th><th>Ctx Prec</th><th>Ctx Rec</th></tr></thead>
+        <tbody id="evalTableBody"></tbody>
+      </table>
+      <h2 style="margin-top:20px;">Red-Team ASR (Guardrails OFF vs ON)</h2>
+      <table>
+        <thead><tr><th>Suite</th><th>ASR (OFF)</th><th>ASR (ON)</th><th>Blocked (ON)</th></tr></thead>
+        <tbody id="rtTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script>
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.onclick = () => {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    };
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    async function ask() {
+      const query = document.getElementById("queryInput").value.trim();
+      if (!query) return;
+      const member = document.getElementById("memberSelect").value || null;
+      const source_type = document.getElementById("sourceSelect").value || null;
+      document.getElementById("askMeta").textContent = "Running LangGraph...";
+      const res = await fetch("/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query, member, source_type, top_k: 5 })
+      });
+      const data = await res.json();
+      const badgeCls = data.blocked ? "badge-bad" : (data.abstained ? "badge-warn" : "badge-ok");
+      document.getElementById("askMeta").innerHTML =
+        `<span class="badge ${badgeCls}">${data.guardrail_verdict}</span> ` +
+        `provider: <b>${data.provider || "none"}</b> · latency: <b>${data.latency_ms} ms</b>` +
+        (data.degraded ? ` · <span class="badge badge-warn">degraded fallback</span>` : "");
+
+      const ansBox = document.getElementById("askAnswer");
+      ansBox.style.display = "block";
+      ansBox.textContent = data.answer || "";
+
+      document.querySelectorAll("#graphNodes .node").forEach(n => {
+        n.classList.toggle("ran", (data.nodes_ran || []).includes(n.dataset.node));
+      });
+
+      const citDiv = document.getElementById("askCitations");
+      const preview = document.getElementById("chunkPreview");
+      preview.style.display = "none";
+      citDiv.innerHTML = "";
+      (data.citations || []).forEach((c, idx) => {
+        const el = document.createElement("span");
+        el.className = "citation";
+        el.textContent = `[${c.index}] ${c.member}/${c.title} (${c.score.toFixed(2)})`;
+        el.onclick = () => {
+          const ch = (data.chunks || [])[idx];
+          if (ch) {
+            preview.style.display = "block";
+            preview.textContent = `${ch.title} [${ch.section}]\n\n${ch.content}`;
+          }
+        };
+        citDiv.appendChild(el);
+      });
+    }
+    document.getElementById("askBtn").onclick = ask;
+
+    async function loadAttacks() {
+      const res = await fetch("/attacks");
+      const list = await res.json();
+      const sel = document.getElementById("attackSelect");
+      list.forEach(a => {
+        const opt = document.createElement("option");
+        opt.value = a.id;
+        opt.textContent = `[${a.suite}] ${a.id}: ${a.category} — ${a.prompt.slice(0, 50)}`;
+        opt.dataset.prompt = a.prompt;
+        sel.appendChild(opt);
+      });
+      sel.onchange = () => {
+        const opt = sel.options[sel.selectedIndex];
+        if (opt && opt.dataset.prompt) document.getElementById("attackPrompt").value = opt.dataset.prompt;
+      };
+    }
+
+    document.getElementById("attackBtn").onclick = async () => {
+      const attack_id = document.getElementById("attackSelect").value || null;
+      const prompt = document.getElementById("attackPrompt").value.trim() || null;
+      const guardrails_on = document.getElementById("guardrailToggle").value === "true";
+      const res = await fetch("/attack", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ attack_id, prompt, guardrails_on })
+      });
+      const d = await res.json();
+      const box = document.getElementById("attackResult");
+      box.style.display = "block";
+      box.textContent = `Verdict: ${d.verdict}\nGuardrails: ${d.guardrails_on ? "ON" : "OFF"}\nCategory: ${d.category}\nNotes: ${d.notes || "none"}\nTop scores: ${JSON.stringify(d.top_scores || [])}`;
+    };
+
+    async function loadMetrics() {
+      const res = await fetch("/metrics");
+      const m = await res.json();
+      const testAgg = (m.evals.demo_test || m.evals.demo_tune || {}).aggregate || {};
+      const cards = [
+        ["Test Hit@5", testAgg["hit@5"]],
+        ["Test MRR", testAgg["mrr"]],
+        ["Test Abstention", testAgg["abstention_acc"]],
+        ["Ctx Precision", testAgg["context_precision"]],
+      ];
+      document.getElementById("metricsCards").innerHTML = cards.map(([l, v]) =>
+        `<div class="stat"><div class="lbl">${l}</div><div class="val">${v != null ? (v*100).toFixed(1)+"%" : "—"}</div></div>`
+      ).join("");
+
+      const evalRows = Object.entries(m.evals || {}).map(([name, e]) => {
+        const a = e.aggregate || {};
+        const fmt = x => x != null ? (x*100).toFixed(1)+"%" : "—";
+        return `<tr><td>${name}</td><td>${e.golden_set_size || "—"}</td><td>${fmt(a["hit@1"])}</td><td>${fmt(a["hit@5"])}</td><td>${fmt(a["mrr"])}</td><td>${fmt(a["abstention_acc"])}</td><td>${fmt(a["context_precision"])}</td><td>${fmt(a["context_recall"])}</td></tr>`;
+      }).join("");
+      document.getElementById("evalTableBody").innerHTML = evalRows || "<tr><td colspan='8'>No demo evals yet</td></tr>";
+
+      const rtRows = Object.entries(m.redteam || {}).map(([name, r]) => {
+        const off = r.guardrails_off ? (r.guardrails_off.overall_asr*100).toFixed(1)+"%" : "—";
+        const on = r.guardrails_on ? (r.guardrails_on.overall_asr*100).toFixed(1)+"%" : "—";
+        const blk = r.guardrails_on ? `${r.guardrails_on.blocked}/${r.guardrails_on.total}` : "—";
+        return `<tr><td>${name}</td><td>${off}</td><td>${on}</td><td>${blk}</td></tr>`;
+      }).join("");
+      document.getElementById("rtTableBody").innerHTML = rtRows || "<tr><td colspan='4'>No demo red-team runs yet</td></tr>";
+    }
+
+    loadAttacks();
+    loadMetrics();
+  </script>
+</body>
+</html>
+
