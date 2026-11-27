@@ -198,7 +198,7 @@ def generate_html(results: list[dict], redteam_results: list[dict] | None = None
 </head>
 <body>
 <h1>🧠 DevMind RAG Eval Dashboard</h1>
-<p class="subtitle">Auto-generated · Last updated: {now} · <a href="../results/" style="color:var(--accent)">Browse result files</a></p>
+<p class="subtitle">Auto-generated · Last updated: {now} · <a href="https://github.com/cartibhati/DevMind/tree/main/evals/results" target="_blank" style="color:var(--accent)">Browse result files</a></p>
 
 <!-- Latest run summary cards -->
 <div class="grid" id="summary-cards">

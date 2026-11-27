@@ -47,7 +47,7 @@ def test_answer_profile_order_groq_gemini_ollama(monkeypatch):
 
     assert out["text"] == "Gemini fallback answer"
     assert out["provider"] == "gemini"
-    assert calls == ["groq/llama-3.1-8b-instant", "gemini/gemini-2.5-flash"]
+    assert calls == ["groq/llama-3.3-70b-versatile", "gemini/gemini-2.5-flash"]
     stats = llm_gateway.get_usage_stats()
     assert stats["requests"] == 1
     assert stats["total_tokens"] == 20
@@ -81,7 +81,7 @@ def test_judge_profile_order_gemini_groq_ollama(monkeypatch, tmp_path):
     assert res1["score"] == 0.9
     assert res2["score"] == 0.9
     # Second call hit on-disk cache
-    assert calls == ["gemini/gemini-2.5-flash", "groq/llama-3.1-8b-instant"]
+    assert calls == ["gemini/gemini-2.5-flash", "groq/llama-3.3-70b-versatile"]
     assert llm_gateway.get_usage_stats()["cache_hits"] == 1
 
 

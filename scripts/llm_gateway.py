@@ -42,7 +42,7 @@ log = logging.getLogger(__name__)
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_JUDGE_CACHE_PATH = BASE_DIR / "evals" / ".judge_cache.json"
 
-DEFAULT_GROQ_MODEL = "llama-3.1-8b-instant"
+DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 DEFAULT_OLLAMA_MODEL = "llama3.2"
 DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434"
@@ -313,7 +313,7 @@ def generate(
                     return {"text": text, "provider": provider, "model": model_name}
                 return text
             except Exception as exc:
-                err_msg = f"{provider}/{model_name} attempt {attempt + 1}: {type(exc).__name__}: {exc}"
+                err_msg = f"{model_name} attempt {attempt + 1}: {type(exc).__name__}: {exc}"
                 errors.append(err_msg)
                 log.warning("LLM gateway call failed (%s)", err_msg)
                 is_429 = "429" in str(exc) or "rate" in str(exc).lower()
