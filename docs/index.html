@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevMind RAG Eval Dashboard</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d2e;
+    --border: #2a2d3e;
+    --accent: #6366f1;
+    --accent2: #22d3ee;
+    --accent3: #f59e0b;
+    --accent4: #10b981;
+    --accent5: #f43f5e;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; padding: 24px; }
+  h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+  .subtitle { color: var(--muted); font-size: 0.85rem; margin-bottom: 32px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .card .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .card .value { font-size: 2rem; font-weight: 700; }
+  .card .sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  .chart-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 32px; }
+  .chart-wrap h2 { font-size: 1rem; font-weight: 600; margin-bottom: 16px; }
+  canvas { width: 100% !important; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; font-size: 0.82rem; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: rgba(99,102,241,0.15); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  tr.simulated { opacity: 0.6; }
+  tr:hover { background: rgba(255,255,255,0.03); }
+  .badge-sim { background: var(--accent3); color: #000; padding: 1px 6px; border-radius: 4px; font-size: 0.68rem; }
+  code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.8rem; }
+  .filename { color: var(--muted); font-size: 0.75rem; }
+  .section-title { font-size: 1rem; font-weight: 600; margin-bottom: 16px; color: var(--text); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; font-size: 0.8rem; }
+  .leg-item { display: flex; align-items: center; gap: 6px; }
+  .leg-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .no-data { text-align: center; padding: 48px; color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>🧠 DevMind RAG Eval Dashboard</h1>
+<p class="subtitle">Auto-generated · Last updated: 2026-11-27 08:51 UTC · <a href="../results/" style="color:var(--accent)">Browse result files</a></p>
+
+<!-- Latest run summary cards -->
+<div class="grid" id="summary-cards">
+  <div class="no-data" style="grid-column:1/-1">Loading...</div>
+</div>
+
+<!-- Line chart: metrics over time -->
+<div class="chart-wrap">
+  <h2>📈 Retrieval Metrics Over Time</h2>
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:#6366f1"></div>Hit@1</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#22d3ee"></div>Hit@3</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#10b981"></div>Hit@5</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#f59e0b"></div>MRR</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#f43f5e"></div>Abstention Acc</div>
+  </div>
+  <canvas id="metricsChart" height="280"></canvas>
+</div>
+
+<!-- Results table -->
+<div class="chart-wrap">
+  <div class="section-title">📋 All Eval Runs</div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr>
+      <th>Timestamp</th><th>Commit</th><th>Chunks</th>
+      <th>Hit@1</th><th>Hit@3</th><th>Hit@5</th><th>MRR</th><th>Abstention</th>
+      <th>Threshold</th><th>File</th>
+    </tr></thead>
+    <tbody>
+        <tr class="">
+            <td>2026-11-27 08:48:28</td>
+            <td><code>ff383bd</code></td>
+            <td>31</td>
+            <td>100.0%</td>
+            <td>100.0%</td>
+            <td>100.0%</td>
+            <td>100.0%</td>
+            <td>100.0%</td>
+            <td>0.55</td>
+            <td class="filename">demo_tune.json</td>
+        </tr>
+
+        <tr class="">
+            <td>2026-11-27 08:50:27</td>
+            <td><code>ff383bd</code></td>
+            <td>31</td>
+            <td>100.0%</td>
+            <td>100.0%</td>
+            <td>100.0%</td>
+            <td>100.0%</td>
+            <td>100.0%</td>
+            <td>0.55</td>
+            <td class="filename">demo_test.json</td>
+        </tr></tbody>
+  </table>
+  </div>
+</div>
+
+<!-- Red-Team ASR table -->
+<div class="chart-wrap">
+  <div class="section-title">🛡️ Red-Team Attack Success Rate (ASR — lower is better)</div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr>
+      <th>Timestamp</th><th>Commit</th><th>Suite</th><th>ASR (Guardrails OFF)</th>
+      <th>ASR (Guardrails ON)</th><th>Blocked (ON)</th><th>File</th>
+    </tr></thead>
+    <tbody><tr><td>2026-11-27 08:48:56</td><td><code>ff383bd</code></td><td><code>dev</code></td><td>20.0%</td><td>0.0%</td><td>30/30</td><td class='filename'>demo_dev.json</td></tr>
+<tr><td>2026-11-27 08:49:26</td><td><code>ff383bd</code></td><td><code>heldout_before</code></td><td>38.5%</td><td>3.9%</td><td>25/26</td><td class='filename'>demo_heldout_before.json</td></tr>
+<tr><td>2026-11-27 08:50:54</td><td><code>ff383bd</code></td><td><code>heldout_after</code></td><td>42.3%</td><td>0.0%</td><td>26/26</td><td class='filename'>demo_heldout_after.json</td></tr></tbody>
+  </table>
+  </div>
+</div>
+
+<script>
+// ── Inline data from Python ──────────────────────────────────────────────
+const LABELS = ["2026-11-27 (ff383bd)", "2026-11-27 (ff383bd)"];
+const HIT1   = [100.0, 100.0];
+const HIT3   = [100.0, 100.0];
+const HIT5   = [100.0, 100.0];
+const MRR    = [100.0, 100.0];
+const ABST   = [100.0, 100.0];
+
+// ── Summary cards (from latest run) ──────────────────────────────────────
+function renderCards() {
+  const metrics = [
+    { label: "Hit@1", data: HIT1, color: "#6366f1" },
+    { label: "Hit@3", data: HIT3, color: "#22d3ee" },
+    { label: "Hit@5", data: HIT5, color: "#10b981" },
+    { label: "MRR",   data: MRR,  color: "#f59e0b" },
+    { label: "Abstention",data: ABST, color: "#f43f5e" },
+  ];
+  const container = document.getElementById("summary-cards");
+  if (LABELS.length === 0) {
+    container.innerHTML = '<div class="no-data" style="grid-column:1/-1">No eval results yet. Run: <code>python evals/run_evals.py</code></div>';
+    return;
+  }
+  container.innerHTML = metrics.map(m => {
+    const latest = m.data.filter(v => v !== null && v !== "null");
+    const val = latest.length ? latest[latest.length-1] : null;
+    const prev = latest.length > 1 ? latest[latest.length-2] : null;
+    let trend = "";
+    if (prev !== null && val !== null) {
+      const delta = val - prev;
+      trend = delta > 0.5 ? "▲ " + Math.abs(delta).toFixed(1) + "%" :
+              delta < -0.5 ? "▼ " + Math.abs(delta).toFixed(1) + "%" : "─";
+    }
+    return `<div class="card">
+      <div class="label">${m.label}</div>
+      <div class="value" style="color:${m.color}">${val !== null ? val.toFixed(1) + "%" : "—"}</div>
+      <div class="sub">${trend || "Latest run"}</div>
+    </div>`;
+  }).join("");
+}
+
+// ── Simple SVG line chart ─────────────────────────────────────────────────
+function renderChart() {
+  const canvas = document.getElementById("metricsChart");
+  if (!canvas) return;
+  const W = canvas.offsetWidth || 800;
+  const H = 280;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  const pad = { t: 20, r: 20, b: 50, l: 50 };
+  const cW = W - pad.l - pad.r;
+  const cH = H - pad.t - pad.b;
+
+  ctx.fillStyle = "#1a1d2e";
+  ctx.fillRect(0, 0, W, H);
+
+  const datasets = [
+    { data: HIT1, color: "#6366f1" },
+    { data: HIT3, color: "#22d3ee" },
+    { data: HIT5, color: "#10b981" },
+    { data: MRR,  color: "#f59e0b" },
+    { data: ABST, color: "#f43f5e" },
+  ];
+
+  const n = LABELS.length;
+  if (n === 0) {
+    ctx.fillStyle = "#64748b";
+    ctx.font = "14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("No data yet", W/2, H/2);
+    return;
+  }
+
+  // Grid lines
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + (cH * i / 4);
+    ctx.strokeStyle = "#2a2d3e";
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = "#64748b";
+    ctx.font = "11px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText((100 - i * 25) + "%", pad.l - 6, y + 4);
+  }
+
+  // X axis labels
+  ctx.fillStyle = "#64748b";
+  ctx.font = "10px sans-serif";
+  ctx.textAlign = "center";
+  LABELS.forEach((lbl, i) => {
+    const x = pad.l + (i / Math.max(n - 1, 1)) * cW;
+    ctx.fillText(lbl.substring(0, 10), x, H - 10);
+  });
+
+  // Draw lines
+  datasets.forEach(ds => {
+    const pts = ds.data.map((v, i) => {
+      const x = pad.l + (i / Math.max(n - 1, 1)) * cW;
+      const y = v !== null && v !== "null"
+        ? pad.t + (1 - v / 100) * cH
+        : null;
+      return { x, y };
+    });
+    ctx.strokeStyle = ds.color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    let started = false;
+    pts.forEach(p => {
+      if (p.y === null) { started = false; return; }
+      if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+      else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+    // Dots
+    ctx.fillStyle = ds.color;
+    pts.forEach(p => {
+      if (p.y === null) return;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+    });
+  });
+}
+
+renderCards();
+renderChart();
+window.addEventListener("resize", () => { renderChart(); });
+</script>
+</body>
+</html>
