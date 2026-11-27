@@ -41,7 +41,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 CERTS_RAW = BASE_DIR / "data" / "raw" / "certificates"
 CERTS_OUT = BASE_DIR / "data" / "processed" / "certificates"
 
-MODEL_CHAIN = ["gemini-2.5-flash", "gemini-3.5-flash", "gemini-3.8-flash"]
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+MODEL_CHAIN = [GEMINI_MODEL] + [m for m in ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-flash"] if m != GEMINI_MODEL]
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif"}
 
 CERT_PROMPT = (
@@ -72,7 +73,7 @@ def extract_pdf_text(pdf_path: Path) -> str:
     return "\n\n".join(pages)
 
 
-def extract_image_text_via_gemini(file_path: Path, api_key: str) -> str:
+def extract_image_text_via_gemini(file_path: Path, api_key: str, model: str = GEMINI_MODEL, retries: int = 4) -> str:
     """For image files or image-only PDFs, use Gemini vision to extract text."""
     client = genai.Client(api_key=api_key)
     
@@ -91,19 +92,30 @@ def extract_image_text_via_gemini(file_path: Path, api_key: str) -> str:
     else:
         mime_type = "image/png"
 
-    try:
-        response = client.models.generate_content(
-            model=MODEL_CHAIN[0],
-            contents=[
-                types.Part.from_bytes(data=file_bytes, mime_type=mime_type),
-                "Extract ALL visible text from this certificate image/document. Return the raw text only, no formatting."
-            ],
-            config=types.GenerateContentConfig(temperature=0.1, max_output_tokens=2048),
-        )
-        if response.text:
-            return response.text.strip()
-    except Exception as e:
-        print(f"    [WARN] Gemini vision extraction failed: {e}")
+    delay = 10
+    for attempt in range(1, retries + 1):
+        try:
+            response = client.models.generate_content(
+                model=model,
+                contents=[
+                    types.Part.from_bytes(data=file_bytes, mime_type=mime_type),
+                    "Extract ALL visible text from this certificate image/document. Return the raw text only, no formatting."
+                ],
+                config=types.GenerateContentConfig(temperature=0.1, max_output_tokens=2048),
+            )
+            if response.text:
+                return response.text.strip()
+            break
+        except Exception as e:
+            err = str(e)
+            is_503 = "503" in err or "UNAVAILABLE" in err or "high demand" in err.lower() or "overloaded" in err.lower()
+            if is_503 and attempt < retries:
+                print(f"          [503 HIGH DEMAND] Vision extraction overload. Retrying in {delay}s...")
+                time.sleep(delay)
+                delay *= 2
+            else:
+                print(f"    [WARN] Gemini vision extraction failed: {e}")
+                break
     return ""
 
 
@@ -120,7 +132,7 @@ def _extract_text(response) -> str | None:
     return None
 
 
-def call_gemini_for_summary(raw_text: str, filename: str, api_key: str, model: str) -> dict:
+def call_gemini_for_summary(raw_text: str, filename: str, api_key: str, model: str, retries: int = 4) -> dict:
     """Send certificate text to Gemini; parse markdown response into dict."""
     client = genai.Client(api_key=api_key)
     prompt = CERT_PROMPT.format(
@@ -128,11 +140,29 @@ def call_gemini_for_summary(raw_text: str, filename: str, api_key: str, model: s
         raw_text=raw_text[:8000],
     )
     cfg = types.GenerateContentConfig(temperature=0.1, max_output_tokens=512)
-    response = client.models.generate_content(model=model, contents=prompt, config=cfg)
 
-    text = _extract_text(response)
+    delay = 10
+    text = None
+    for attempt in range(1, retries + 1):
+        try:
+            response = client.models.generate_content(model=model, contents=prompt, config=cfg)
+            text = _extract_text(response)
+            if not text:
+                raise RuntimeError("Empty Gemini response")
+            break
+        except Exception as e:
+            err = str(e)
+            is_503 = "503" in err or "UNAVAILABLE" in err or "high demand" in err.lower() or "overloaded" in err.lower()
+            if is_503 and attempt < retries:
+                print(f"          [503 HIGH DEMAND] Attempt {attempt}/{retries}: Server overloaded. Retrying in {delay}s...")
+                time.sleep(delay)
+                delay *= 2
+            else:
+                raise
+
     if not text:
         raise RuntimeError("Empty Gemini response")
+
 
     # Strip code fences
     text = re.sub(r"^```[a-z]*\n?", "", text.strip())
@@ -206,10 +236,11 @@ def main():
         out_path = CERTS_OUT / f"{safe_filename(stem)}.md"
         prefix = f"  [{i:>2}/{len(cert_files)}] {cert_path.name[:55]}"
 
-        if out_path.exists() and not args.force:
+        if out_path.exists() and out_path.stat().st_size > 0 and not args.force:
             print(f"{prefix} -- already done, skipping")
             skipped += 1
             continue
+
 
         # Step 1: Extract text
         print(f"{prefix} -- extracting text ...")

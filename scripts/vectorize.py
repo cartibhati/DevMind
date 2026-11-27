@@ -68,17 +68,34 @@ OVERLAP_CHARS = CHUNK_OVERLAP * 4
 # Markdown section chunker
 # ---------------------------------------------------------------------------
 
-def split_markdown_sections(text: str, repo_name: str) -> list[dict]:
+def split_markdown_sections(text: str, repo_name: str, source_tag: str = "") -> list[dict]:
     """
     Split a markdown file into semantic chunks based on ## headings.
     Each chunk keeps the H1 title as context prefix so the embedding
     understands which project it's about.
 
-    Returns a list of dicts: {text, section, chunk_index}
+    Returns a list of dicts: {text, section, chunk_index, timeframe}
     """
     # Extract H1 title
     title_match = re.match(r"^#\s+(.+)", text, re.MULTILINE)
     title = title_match.group(1).strip() if title_match else repo_name
+    
+    # Extract Timeframe
+    tf_match = re.search(r"\*\*Timeframe:\*\*\s*(.+)", text, re.IGNORECASE)
+    timeframe = tf_match.group(1).strip() if tf_match else ""
+
+    def add_tf_to_text(chunk_txt, section_name):
+        if not timeframe:
+            return chunk_txt
+        if section_name.lower() in ("header", "full", "description"):
+            # insert Timeframe after the title line if present
+            lines = chunk_txt.splitlines()
+            if lines and lines[0].startswith("# "):
+                lines.insert(1, f"Timeframe: {timeframe}")
+                return "\n".join(lines)
+            else:
+                return f"Timeframe: {timeframe}\n{chunk_txt}"
+        return chunk_txt
 
     # Split on ## headings
     section_pattern = re.compile(r"^##\s+(.+)$", re.MULTILINE)
@@ -87,12 +104,16 @@ def split_markdown_sections(text: str, repo_name: str) -> list[dict]:
     chunks = []
 
     if not headings:
-        # No ## sections — treat whole file as one chunk
-        chunks.append({
-            "text": f"# {title}\n\n{text.strip()}",
-            "section": "full",
-            "chunk_index": 0,
-        })
+        # No ## sections — treat whole file as one chunk if it has content
+        chunk_text = text.strip() if source_tag == "portfolio" else f"# {title}\n\n{text.strip()}"
+        clean_lines = [l for l in chunk_text.splitlines() if l.strip() and not l.strip().startswith('#') and 'Timeframe:' not in l]
+        if len(clean_lines) > 0:
+            chunks.append({
+                "text": add_tf_to_text(chunk_text, "full"),
+                "section": "full",
+                "chunk_index": 0,
+                "timeframe": timeframe
+            })
         return chunks
 
     # Add a virtual boundary at the start (preamble before first ##)
@@ -103,23 +124,36 @@ def split_markdown_sections(text: str, repo_name: str) -> list[dict]:
     for i, (start, heading) in enumerate(headings):
         end = headings[i + 1][0] if i + 1 < len(headings) else len(text)
         section_body = text[start:end].strip()
-        full_chunk = f"# {title}\n\n{section_body}"
+        if source_tag == "portfolio":
+            full_chunk = section_body
+        else:
+            full_chunk = f"# {title}\n\n{section_body}"
+
+        # Skip header-only timeframe chunks
+        clean_lines = [l for l in full_chunk.splitlines() if l.strip() and not l.strip().startswith('#') and 'Timeframe:' not in l]
+        if len(clean_lines) == 0:
+            continue
 
         # If the section is too long, sub-chunk it
         sub_chunks = _sub_chunk(full_chunk)
         for j, sub in enumerate(sub_chunks):
             chunks.append({
-                "text": sub,
+                "text": add_tf_to_text(sub, heading),
                 "section": heading,
                 "chunk_index": j,
+                "timeframe": timeframe
             })
 
-    # Prepend the preamble as its own chunk if substantial
-    if len(preamble) > 50:
+    # Prepend the preamble as its own chunk if substantial (>50 chars after stripping title and timeframe)
+    clean_preamble = re.sub(r"^#\s+.*$", "", preamble, flags=re.MULTILINE)
+    clean_preamble = re.sub(r"^\*\*Timeframe:\*\*.*$", "", clean_preamble, flags=re.MULTILINE).strip()
+    if len(clean_preamble) > 50:
+        preamble_text = clean_preamble if source_tag == "portfolio" else f"# {title}\n\n{clean_preamble}"
         chunks.insert(0, {
-            "text": f"# {title}\n\n{preamble}",
+            "text": add_tf_to_text(preamble_text, "header"),
             "section": "header",
             "chunk_index": 0,
+            "timeframe": timeframe
         })
 
     return chunks
@@ -241,7 +275,7 @@ def main():
             print(f"{prefix} -- [WARN] Could not read file: {e}")
             continue
 
-        chunks = split_markdown_sections(text, repo_name)
+        chunks = split_markdown_sections(text, repo_name, source_tag)
         total_chunks += len(chunks)
 
         if args.force:
@@ -267,6 +301,7 @@ def main():
                 "section": chunk["section"],
                 "chunk_index": chunk["chunk_index"],
                 "file": str(file_path),
+                "timeframe": chunk.get("timeframe", "")
             })
 
         if not ids:

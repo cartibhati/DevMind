@@ -16,10 +16,15 @@ Usage:
 """
 
 import argparse
+import os
 import re
 import sys
 import time
 from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv()
 
 try:
     from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout

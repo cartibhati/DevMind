@@ -24,10 +24,15 @@ Usage:
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 def run_git(args: list[str], cwd: Path) -> tuple[int, str, str]:

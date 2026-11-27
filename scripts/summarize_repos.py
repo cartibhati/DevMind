@@ -46,7 +46,8 @@ METADATA_PATH = BASE_DIR / "data" / "processed" / "metadata.json"
 OUT_DIR = BASE_DIR / "data" / "processed" / "repos"
 
 # Each model has its own independent free-tier quota bucket
-MODEL_CHAIN = ["gemini-2.5-flash", "gemini-3.5-flash", "gemini-3.8-flash"]
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+MODEL_CHAIN = [GEMINI_MODEL] + [m for m in ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-flash"] if m != GEMINI_MODEL]
 
 README_NAMES = [
     "README.md", "README.rst", "README.txt", "README",
@@ -190,7 +191,8 @@ class ModelUnavailable(Exception):
 
 
 def summarize(client: genai.Client, model: str, prompt: str,
-              retries: int = 3, timeout: int = 60) -> str:
+              retries: int = 4, timeout: int = 60) -> str:
+    delay = 10
     for attempt in range(1, retries + 1):
         try:
             with ThreadPoolExecutor(max_workers=1) as pool:
@@ -217,10 +219,18 @@ def summarize(client: genai.Client, model: str, prompt: str,
             err = str(e)
             is_quota = "429" in err or "RESOURCE_EXHAUSTED" in err or "quota" in err.lower()
             is_404 = "404" in err or "NOT_FOUND" in err
+            is_503 = "503" in err or "UNAVAILABLE" in err or "high demand" in err.lower() or "overloaded" in err.lower()
             if is_quota:
                 raise QuotaExhausted(err)
             if is_404:
                 raise ModelUnavailable(err)  # skip model entirely, don't retry
+            if is_503:
+                print(f"      [503 HIGH DEMAND] Attempt {attempt}/{retries}: Server overloaded. Retrying in {delay}s...")
+                if attempt == retries:
+                    raise
+                time.sleep(delay)
+                delay *= 2
+                continue
             print(f"      [ERROR] Attempt {attempt}/{retries}: {err}")
             if attempt == retries:
                 raise
@@ -323,10 +333,11 @@ def main():
         out_file = OUT_DIR / f"{name}.md"
         prefix = f"  [{i:>2}/{total}] {name}"
 
-        if out_file.exists() and not args.force:
+        if out_file.exists() and out_file.stat().st_size > 0 and not args.force:
             print(f"{prefix} -- already exists, skipping")
             skipped += 1
             continue
+
 
         meta = all_metadata.get(name, {
             "first_commit": "unknown",

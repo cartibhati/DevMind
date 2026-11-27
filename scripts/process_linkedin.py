@@ -35,7 +35,7 @@ LINKEDIN_RAW = BASE_DIR / "data" / "raw" / "linkedin"
 LINKEDIN_OUT = BASE_DIR / "data" / "processed" / "linkedin"
 
 DEFAULT_PDF = LINKEDIN_RAW / "Profile.pdf"
-MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 
 SECTION_NAMES = ["about", "experience", "education", "skills", "certifications"]
 
@@ -98,7 +98,24 @@ def _strip_fences(text: str) -> str:
     return text.strip()
 
 
-def call_gemini(raw_text: str, api_key: str) -> dict:
+def generate_content_with_retry(client: genai.Client, model: str, contents: str, config: types.GenerateContentConfig, retries: int = 4):
+    """Generate content with exponential backoff for 503 errors."""
+    delay = 10
+    for attempt in range(1, retries + 1):
+        try:
+            return client.models.generate_content(model=model, contents=contents, config=config)
+        except Exception as e:
+            err = str(e)
+            is_503 = "503" in err or "UNAVAILABLE" in err or "high demand" in err.lower() or "overloaded" in err.lower()
+            if is_503 and attempt < retries:
+                print(f"  [503 HIGH DEMAND] Attempt {attempt}/{retries}: Server overloaded. Retrying in {delay}s...")
+                time.sleep(delay)
+                delay *= 2
+            else:
+                raise
+
+
+def call_gemini(raw_text: str, api_key: str, model: str = GEMINI_MODEL) -> dict:
     """Send text to Gemini, get back a JSON dict of sections.
     
     Strategy:
@@ -113,11 +130,7 @@ def call_gemini(raw_text: str, api_key: str) -> dict:
         temperature=0.1,
         max_output_tokens=16000,
     )
-    response = client.models.generate_content(
-        model=MODEL,
-        contents=prompt,
-        config=cfg,
-    )
+    response = generate_content_with_retry(client, model=model, contents=prompt, config=cfg)
     text = _extract_response_text(response)
 
     if not text:
@@ -149,7 +162,7 @@ def call_gemini(raw_text: str, api_key: str) -> dict:
     for section in SECTION_NAMES:
         sec_prompt = SECTION_PROMPT.format(section=section, raw_text=truncated)
         sec_cfg = types.GenerateContentConfig(temperature=0.1, max_output_tokens=4096)
-        sec_response = client.models.generate_content(model=MODEL, contents=sec_prompt, config=sec_cfg)
+        sec_response = generate_content_with_retry(client, model=model, contents=sec_prompt, config=sec_cfg)
         sec_text = _extract_response_text(sec_response)
         if sec_text and len(sec_text.strip()) > 20:
             sections_data[section] = _strip_fences(sec_text)
@@ -159,6 +172,7 @@ def call_gemini(raw_text: str, api_key: str) -> dict:
         raise RuntimeError("Per-section fallback also failed to extract any content")
     
     return sections_data
+
 
 
 def main():
@@ -199,7 +213,8 @@ def main():
     raw_text = extract_pdf_text(args.pdf)
     print(f"[LinkedIn] Extracted {len(raw_text)} chars from PDF")
 
-    print(f"[LinkedIn] Sending to Gemini ({MODEL}) for structured splitting ...")
+    print(f"[LinkedIn] Sending to Gemini ({GEMINI_MODEL}) for structured splitting ...")
+
     last_err = None
     sections = None
     for key_idx, api_key in enumerate(api_keys):

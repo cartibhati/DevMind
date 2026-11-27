@@ -5,14 +5,15 @@ Fetches all public repos for a GitHub user and clones them into
 data/raw/repos/<repo-name>/. Already-cloned repos are updated via `git pull`.
 
 Usage:
+    python scripts/clone_repos.py --user <username>
     python scripts/clone_repos.py
-    python scripts/clone_repos.py --user cartibhati
-    python scripts/clone_repos.py --user cartibhati --dry-run
+    python scripts/clone_repos.py --dry-run
 
 Requirements:
     - git must be installed and on PATH
     - No GitHub token needed for public repos (rate limit: 60 req/hr)
     - For private repos: set env var GITHUB_TOKEN or pass --token <token>
+    - GitHub username can be passed via --user or set as GITHUB_USERNAME in .env
 """
 
 import argparse
@@ -23,6 +24,10 @@ import sys
 import urllib.request
 import urllib.error
 from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 GITHUB_API = "https://api.github.com"
@@ -106,13 +111,14 @@ def clone_or_pull(clone_url: str, target_dir: Path, dry_run: bool = False) -> st
 
 
 def main():
+    github_user_env = os.environ.get("GITHUB_USERNAME")
     parser = argparse.ArgumentParser(
         description="Clone all GitHub repos for a user into data/raw/repos/"
     )
     parser.add_argument(
         "--user",
-        default="cartibhati",
-        help="GitHub username (default: cartibhati)",
+        default=github_user_env,
+        help="GitHub username (defaults to GITHUB_USERNAME from .env)",
     )
     parser.add_argument(
         "--token",
@@ -126,6 +132,11 @@ def main():
         help="Preview what would be cloned without actually doing it.",
     )
     args = parser.parse_args()
+
+    if not args.user:
+        parser.error(
+            "GitHub username is required. Pass --user <username> or set GITHUB_USERNAME in .env"
+        )
 
     base_dir = Path(__file__).resolve().parent.parent
     repos_dir = base_dir / "data" / "raw" / "repos"
@@ -194,3 +205,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
