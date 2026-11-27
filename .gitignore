@@ -1,13 +1,31 @@
 # DevMind .gitignore
 
-# Vector Database (Personal embedded vector store)
+# Vector Databases (Real/personal & generated demo stores stay out of git)
 vectordb/
+vectordb_merged/
+vectordb_demo/
+backups/
 
-# Data Directories (Personal raw/processed portfolio, certs, LinkedIn, repos)
+# Personal / Teammate Data Directories
+Aashi/
+Hardik/
 data/raw/*
 !data/raw/**/.gitkeep
 data/processed/*
 !data/processed/**/.gitkeep
+data/teammates/
+
+# Local-only evals & red-team files containing real teammate names/data
+evals/golden_set.jsonl
+evals/results/baseline_*.json
+evals/results/eval_*.json
+evals/.judge_cache.json
+redteam/attacks.jsonl
+redteam/results/redteam_both_*.json
+
+# Logs & Office temp files
+logs/
+~$*.docx
 
 # Environment variables & API keys
 .env
@@ -33,3 +51,5 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+
+scripts/build_golden_set.py
