@@ -11,7 +11,8 @@ from any Claude conversation.
 | Tool | Description |
 |---|---|
 | `search_portfolio` | Semantic search across GitHub projects, LinkedIn, certifications, and portfolio content |
-| `list_sources` | Returns a full inventory of what is indexed — call this first to understand what you can ask |
+| `list_sources` | Returns a full inventory of what is indexed in the team knowledge base |
+| `ask_portfolio` | LangGraph-orchestrated Q&A (`guardrail_input -> retrieve -> grade_relevance -> generate/abstain`) with citations and graceful chunk fallback if no LLM is configured |
 
 ---
 
@@ -22,11 +23,9 @@ from any Claude conversation.
    pip install mcp sentence-transformers chromadb
    ```
 
-2. **Vector DB must be populated** — run the vectorizer at least once:
-   ```powershell
-   cd D:\Projects\Projects\DevMind
-   python scripts/vectorize.py
-   ```
+2. **Vector DB must be populated**:
+   - **Local mode** (your private data): run `python scripts/vectorize.py` (or `merge_teammates.py`), and set `DEVMIND_MODE=local` if needed.
+   - **Demo mode** (fictional corpus): run `python scripts/build_demo_index.py`, and set `DEVMIND_MODE=demo`.
 
 3. **Claude Desktop** (any version that supports MCP) installed and running.
 
@@ -119,19 +118,27 @@ No parameters. Returns:
 
 ```json
 {
-  "total_chunks": 214,
+  "total_chunks": 208,
   "by_source": {
-    "repos": 189,
+    "repos": 182,
     "linkedin": 5,
     "certificates": 15,
-    "portfolio": 5
+    "portfolio": 6
   },
-  "repos": ["AlignMate-Fullstack", "binance-futures-trading-bot", "..."],
-  "linkedin": ["about", "certifications", "education", "experience", "skills"],
-  "certificates": ["AWS-prompt_engineering", "eCertificate_1", "..."],
-  "portfolio": ["summary"]
+  "members": ["aashi", "arjun", "hardik"]
 }
 ```
+
+### `ask_portfolio`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `query` | string | ✅ | Natural language question |
+| `source_type` | string | ❌ | Filter to `repos`, `linkedin`, `certificates`, or `portfolio` |
+| `member_name` | string | ❌ | Teammate filter (`arjun`, `hardik`, `aashi`) |
+| `top_k` | integer | ❌ | Max chunks to retrieve (default 5, max 20) |
+
+Returns `{query, answer, citations, chunks, abstained, degraded, blocked, block_reason}`. When `GROQ_API_KEY` or local Ollama is unavailable, `degraded` is `true` and `answer` returns the top matching chunks.
 
 ---
 

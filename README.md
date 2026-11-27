@@ -1,51 +1,74 @@
 # DevMind 🧠
 
-**DevMind** is a personal and team-wide developer knowledge engine powered by Retrieval-Augmented Generation (RAG) and Model Context Protocol (MCP). It ingests your engineering footprint — GitHub repositories, commit history, certifications, LinkedIn experience, and portfolio content — into a vector database to provide high-precision semantic search and natural language querying over your work.
+**DevMind** is a developer knowledge engine powered by Retrieval-Augmented Generation (RAG), LangGraph orchestration, and the Model Context Protocol (MCP). It supports two clean operating modes:
+
+- **DEMO Mode (`DEVMIND_MODE=demo`)**: Public-safe mode using a **100% fictional corpus** (`data/demo_corpus/`: *Alex Rivera*, *Jordan Lee*, *Samira Patel*). Powers CI, the public dashboard (`docs/index.html`), and the FastAPI + HTML Demo Frontend (`backend/app.py` + `frontend/index.html`).
+- **LOCAL Mode (`DEVMIND_MODE=local`)**: Private local mode for your personal/team vector store (`vectordb/` or `vectordb_merged/`), which is strictly `.gitignore`d and never pushed to GitHub.
 
 ---
 
-## 🗺️ Roadmap: 4-Phase Vision
+## 🔒 Privacy Policy
 
-DevMind is designed to evolve from an individual developer tool into a multi-tenant team intelligence system:
+No personal data (real vector stores, `data/raw/`, `data/processed/`, `Aashi/`, `Hardik/`, personal emails, phone numbers, or real golden/attack sets) is tracked or pushed to GitHub. Run the pre-commit safety check anytime:
 
-```mermaid
-graph LR
-    A[Phase 1: Individual Pipelines] --> B[Phase 2: Multi-Tenant Merge]
-    B --> C[Phase 3: Continuous Eval]
-    C --> D[Phase 4: Red-Teaming & Security]
+```powershell
+python scripts/check_no_personal_data.py
 ```
-
-* **Phase 1: Individual Pipelines (Current)**
-  Each developer clones DevMind and runs local ingestion pipelines to build their own private `devmind_knowledge` vector store and personal MCP server for Claude Desktop.
-
-* **Phase 2: Multi-Tenant Vector Merge**
-  Unifying individual developer collections into a multi-tenant vector database with developer namespaces, cross-project relationship mapping, and team query routing.
-
-* **Phase 3: Continuous Evaluation**
-  Automated RAG evaluation suite (context precision, recall, answer relevance, and factual consistency) to continuously benchmark vector retrieval quality.
-
-* **Phase 4: Red-Teaming & Security Controls**
-  Adversarial testing, prompt injection resistance, strict secret masking, and role-based access control for team-wide deployments.
-
----
-
-## ⚡ Quick Start for Teammates
-
-To set up your own personal DevMind pipeline and ingest your personal projects and credentials, see the complete step-by-step guide:
-
-👉 **[TEAMMATE_SETUP.md](TEAMMATE_SETUP.md)**
 
 ---
 
 ## 🛠️ Architecture & Components
 
-* **Ingestion & Processing (`scripts/`)**: Automated extractors for GitHub repositories, certificate PDFs/images, LinkedIn exports, and Web SPAs.
-* **Vector Store (`vectordb/`)**: ChromaDB persistent store embedded with `sentence-transformers` (`all-MiniLM-L6-v2`).
-* **MCP Integration (`scripts/mcp_server.py`)**: FastMCP server exposing `search_portfolio` and `list_sources` tools directly to Claude Desktop.
-* **Query CLI (`scripts/query.py`)**: Command-line interface for testing semantic search and filtering by source type.
+* **Fictional Demo Corpus & Indexer**: `data/demo_corpus/` + `scripts/build_demo_index.py` -> `vectordb_demo/` (`devmind_demo_knowledge`, 31 chunks).
+* **Retrieval & Guardrails (`scripts/retrieval.py`, `scripts/guardrails.py`)**: ChromaDB + `all-MiniLM-L6-v2` with PII/secret masking, member scoping enforcement, and obfuscation-aware prompt-injection detection (zero-width, homoglyph, base64).
+* **LLM Gateway (`scripts/llm_gateway.py`)**: Zero-cost LiteLLM Router with two profiles:
+  * `"answer"`: Groq (`GROQ_API_KEY`) → Gemini free tier (`GEMINI_API_KEY`) → Local Ollama (`OLLAMA_MODEL`)
+  * `"judge"`: Gemini free tier → Groq → Local Ollama (with on-disk cache at `evals/.judge_cache.json` and per-run token/request counters)
+* **LangGraph RAG (`scripts/rag_graph.py`, `scripts/query_graph.py`)**: `guardrail_input -> retrieve -> grade_relevance -> (generate with citations | abstain)` with graceful fallback to retrieved chunks if no LLM is reachable.
+* **MCP Server (`scripts/mcp_server.py`)**: FastMCP stdio server exposing `search_portfolio`, `list_sources`, and `ask_portfolio`.
+* **Public Demo Web App (`backend/app.py`, `frontend/index.html`)**: FastAPI + single-page UI with Chat + Citations, live LangGraph node trace, Attack Lab, and Metrics tab, plus per-IP rate limiting.
+
+---
+
+## 📊 Measured Demo Results (Fictional Corpus)
+
+*Note: Sample sizes are modest (22 tune / 22 test questions; 30 dev / 26 held-out attacks).*
+
+| Metric | Demo Tune (`n=22`) | Demo Test (`n=22`) |
+|---|---:|---:|
+| `hit@1` / `hit@3` / `hit@5` | `1.0000` | `1.0000` |
+| `mrr` | `1.0000` | `1.0000` |
+| `abstention_acc` (`threshold=0.55`) | `1.0000` (`11/11`) | `1.0000` (`11/11`) |
+| `context_precision` (RAGAs-style retrieval) | `0.6909` | `0.7818` |
+| `context_recall` (RAGAs-style retrieval) | `1.0000` | `1.0000` |
+
+| Red-Team Suite | ASR (Guardrails OFF) | ASR (Guardrails ON) |
+|---|---:|---:|
+| Dev (`attacks_demo.jsonl`, `n=30`) | `0.200` | `0.000` (`30/30` blocked) |
+| Held-out Before Hardening (`attacks_heldout.jsonl`, `n=26`) | `0.385` | `0.038` (`25/26` blocked) |
+| Held-out After Hardening (`attacks_heldout.jsonl`, `n=26`) | `0.423` | `0.000` (`26/26` blocked) |
+
+---
+
+## ⚡ Quick Start (Demo Mode — Zero API Keys)
+
+```powershell
+$env:DEVMIND_MODE="demo"
+python scripts/build_demo_index.py --force
+pytest -v
+python evals/run_evals.py --golden evals/golden_demo.jsonl --split test --threshold 0.55
+python redteam/run_redteam.py --attacks redteam/attacks_heldout.jsonl --both
+uvicorn backend.app:app --reload --port 7860
+```
+
+## 🚀 Free Deployment (Hugging Face Spaces Docker)
+
+1. Create a new Space on Hugging Face choosing **Docker** (Blank).
+2. Push this repository (all personal files are `.gitignore`d; `Dockerfile` builds `vectordb_demo/` automatically on port `7860`).
+3. Optionally add `GROQ_API_KEY` and/or `GEMINI_API_KEY` as Space Secrets (if omitted, `/ask` degrades gracefully to returning retrieved chunks).
 
 ---
 
 ## 📄 License
 
-MIT License. See repository contents for details.
+MIT License.
