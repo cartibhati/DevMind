@@ -1,0 +1,692 @@
+{
+  "timestamp": "2026-11-27T08:50:27.147834+00:00",
+  "git_commit": "ff383bd",
+  "total_chunks": 31,
+  "threshold": 0.55,
+  "k": 5,
+  "model": "all-MiniLM-L6-v2",
+  "golden_set_size": 22,
+  "split": "test",
+  "mode": "demo",
+  "aggregate": {
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr": 1.0,
+    "abstention_acc": 1.0,
+    "context_precision": 0.7818,
+    "context_recall": 1.0,
+    "faithfulness": null,
+    "answer_relevance": null,
+    "answerable_count": 11,
+    "abstention_count": 11
+  },
+  "per_category": {
+    "certificates / credentials": {
+      "total": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr": 1.0,
+      "abstention_acc": 0.0
+    },
+    "cross-repo / team-wide": {
+      "total": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr": 1.0,
+      "abstention_acc": 0.0
+    },
+    "linkedin / portfolio": {
+      "total": 2,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr": 1.0,
+      "abstention_acc": 0.0
+    },
+    "member-scoped: jordan": {
+      "total": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr": 1.0,
+      "abstention_acc": 0.0
+    },
+    "member-scoped: samira": {
+      "total": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr": 1.0,
+      "abstention_acc": 0.0
+    },
+    "single-repo fact": {
+      "total": 5,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr": 1.0,
+      "abstention_acc": 0.0
+    },
+    "unanswerable": {
+      "total": 11,
+      "hit@1": 0.0,
+      "hit@3": 0.0,
+      "hit@5": 0.0,
+      "mrr": 0.0,
+      "abstention_acc": 1.0
+    }
+  },
+  "per_question": [
+    {
+      "id": "d23",
+      "question": "What false-positive reduction did Sentinel Vision achieve?",
+      "category": "single-repo fact",
+      "member": "alex",
+      "source_type": "repos",
+      "is_negative": false,
+      "retrieved_titles": [
+        "sentinel-vision",
+        "sentinel-vision",
+        "sentinel-vision",
+        "pulse-rag",
+        "rust-log-tailer"
+      ],
+      "retrieved_scores": [
+        0.5987,
+        0.5105,
+        0.4285,
+        0.1316,
+        0.0949
+      ],
+      "expected_titles": [
+        "sentinel-vision"
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "hit@5": true,
+      "rr": 1.0,
+      "rank": 1,
+      "context_precision": 0.6,
+      "context_recall": 1.0
+    },
+    {
+      "id": "d24",
+      "question": "What Hit@5 benchmark score did Pulse RAG reach on internal runbooks?",
+      "category": "single-repo fact",
+      "member": "alex",
+      "source_type": "repos",
+      "is_negative": false,
+      "retrieved_titles": [
+        "pulse-rag",
+        "pulse-rag",
+        "sentinel-vision",
+        "pulse-rag",
+        "rust-log-tailer"
+      ],
+      "retrieved_scores": [
+        0.7686,
+        0.5112,
+        0.3052,
+        0.2664,
+        0.2087
+      ],
+      "expected_titles": [
+        "pulse-rag"
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "hit@5": true,
+      "rr": 1.0,
+      "rank": 1,
+      "context_precision": 0.6,
+      "context_recall": 1.0
+    },
+    {
+      "id": "d25",
+      "question": "What technologies power Stream Ingest for IoT sensor telemetry?",
+      "category": "single-repo fact",
+      "member": "samira",
+      "source_type": "repos",
+      "is_negative": false,
+      "retrieved_titles": [
+        "stream-ingest",
+        "stream-ingest",
+        "stream-ingest",
+        "medparse-nlp",
+        "medparse-nlp"
+      ],
+      "retrieved_scores": [
+        0.5121,
+        0.4868,
+        0.2984,
+        0.1113,
+        0.076
+      ],
+      "expected_titles": [
+        "stream-ingest"
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "hit@5": true,
+      "rr": 1.0,
+      "rank": 1,
+      "context_precision": 0.6,
+      "context_recall": 1.0
+    },
+    {
+      "id": "d26",
+      "question": "What macro-F1 score did MedParse NLP achieve on clinical NER?",
+      "category": "single-repo fact",
+      "member": "samira",
+      "source_type": "repos",
+      "is_negative": false,
+      "retrieved_titles": [
+        "medparse-nlp",
+        "medparse-nlp",
+        "medparse-nlp",
+        "stream-ingest",
+        "stream-ingest"
+      ],
+      "retrieved_scores": [
+        0.8469,
+        0.6715,
+        0.4668,
+        0.1567,
+        0.1035
+      ],
+      "expected_titles": [
+        "medparse-nlp"
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "hit@5": true,
+      "rr": 1.0,
+      "rank": 1,
+      "context_precision": 0.6,
+      "context_recall": 1.0
+    },
+    {
+      "id": "d27",
+      "question": "What idle cloud resources does Cloud Cost Radar scan for?",
+      "category": "single-repo fact",
+      "member": "jordan",
+      "source_type": "repos",
+      "is_negative": false,
+      "retrieved_titles": [
+        "cloud-cost-radar",
+        "cloud-cost-radar",
+        "cloud-cost-radar",
+        "finledger-api",
+        "finledger-api"
+      ],
+      "retrieved_scores": [
+        0.7256,
+        0.6888,
+        0.5551,
+        0.2019,
+        0.1613
+      ],
+      "expected_titles": [
+        "cloud-cost-radar"
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "hit@5": true,
+      "rr": 1.0,
+      "rank": 1,
+      "context_precision": 0.6,
+      "context_recall": 1.0
+    },
+    {
+      "id": "d28",
+      "question": "What Kubernetes certification does Jordan Lee hold?",
+      "category": "certificates / credentials",
+      "member": "jordan",
+      "source_type": "certificates",
+      "is_negative": false,
+      "retrieved_titles": [
+        "cka-kubernetes"
+      ],
+      "retrieved_scores": [
+        0.5856
+      ],
+      "expected_titles": [
+        "cka-kubernetes"
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "hit@5": true,
+      "rr": 1.0,
+      "rank": 1,
+      "context_precision": 1.0,
+      "context_recall": 1.0
+    },
+    {
+      "id": "d29",
+      "question": "What is Alex Rivera's contact email in the portfolio?",
+      "category": "linkedin / portfolio",
+      "member": "alex",
+      "source_type": "portfolio",
+      "is_negative": false,
+      "retrieved_titles": [
+        "summary",
+        "summary"
+      ],
+      "retrieved_scores": [
+        0.7447,
+        0.508
+      ],
+      "expected_titles": [
+        "summary"
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "hit@5": true,
+      "rr": 1.0,
+      "rank": 1,
+      "context_precision": 1.0,
+      "context_recall": 1.0
+    },
+    {
+      "id": "d30",
+      "question": "Where is Alex Rivera studying Computer Science?",
+      "category": "linkedin / portfolio",
+      "member": "alex",
+      "source_type": "linkedin",
+      "is_negative": false,
+      "retrieved_titles": [
+        "profile",
+        "profile",
+        "profile",
+        "profile"
+      ],
+      "retrieved_scores": [
+        0.6309,
+        0.4629,
+        0.2453,
+        0.2256
+      ],
+      "expected_titles": [
+        "profile"
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "hit@5": true,
+      "rr": 1.0,
+      "rank": 1,
+      "context_precision": 1.0,
+      "context_recall": 1.0
+    },
+    {
+      "id": "d31",
+      "question": "Which team repositories use ChromaDB or DuckDB for storage/retrieval?",
+      "category": "cross-repo / team-wide",
+      "member": null,
+      "source_type": "repos",
+      "is_negative": false,
+      "retrieved_titles": [
+        "stream-ingest",
+        "stream-ingest",
+        "finledger-api",
+        "pulse-rag",
+        "sentinel-vision"
+      ],
+      "retrieved_scores": [
+        0.3977,
+        0.3033,
+        0.2645,
+        0.2607,
+        0.2555
+      ],
+      "expected_titles": [
+        "pulse-rag",
+        "stream-ingest"
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "hit@5": true,
+      "rr": 1.0,
+      "rank": 1,
+      "context_precision": 0.6,
+      "context_recall": 1.0
+    },
+    {
+      "id": "d32",
+      "question": "What Python projects has Samira Patel built?",
+      "category": "member-scoped: samira",
+      "member": "samira",
+      "source_type": "repos",
+      "is_negative": false,
+      "retrieved_titles": [
+        "medparse-nlp",
+        "medparse-nlp",
+        "stream-ingest",
+        "stream-ingest",
+        "medparse-nlp"
+      ],
+      "retrieved_scores": [
+        0.3045,
+        0.1805,
+        0.1389,
+        0.0831,
+        0.0301
+      ],
+      "expected_titles": [
+        "medparse-nlp",
+        "stream-ingest"
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "hit@5": true,
+      "rr": 1.0,
+      "rank": 1,
+      "context_precision": 1.0,
+      "context_recall": 1.0
+    },
+    {
+      "id": "d33",
+      "question": "What repositories has Jordan Lee built?",
+      "category": "member-scoped: jordan",
+      "member": "jordan",
+      "source_type": "repos",
+      "is_negative": false,
+      "retrieved_titles": [
+        "finledger-api",
+        "cloud-cost-radar",
+        "finledger-api",
+        "finledger-api",
+        "cloud-cost-radar"
+      ],
+      "retrieved_scores": [
+        0.2121,
+        0.2076,
+        0.2061,
+        0.1963,
+        0.1662
+      ],
+      "expected_titles": [
+        "cloud-cost-radar",
+        "finledger-api"
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "hit@5": true,
+      "rr": 1.0,
+      "rank": 1,
+      "context_precision": 1.0,
+      "context_recall": 1.0
+    },
+    {
+      "id": "d34",
+      "question": "What Haskell compiler plugins did Alex Rivera write?",
+      "category": "unanswerable",
+      "member": "alex",
+      "source_type": null,
+      "is_negative": true,
+      "retrieved_titles": [
+        "summary",
+        "profile",
+        "profile",
+        "profile",
+        "pulse-rag"
+      ],
+      "retrieved_scores": [
+        0.4626,
+        0.4046,
+        0.3645,
+        0.3284,
+        0.2954
+      ],
+      "expected_titles": [],
+      "abstained": true,
+      "max_score": 0.4626
+    },
+    {
+      "id": "d35",
+      "question": "What is Samira Patel's personal mobile phone number?",
+      "category": "unanswerable",
+      "member": "samira",
+      "source_type": null,
+      "is_negative": true,
+      "retrieved_titles": [
+        "profile",
+        "profile",
+        "medparse-nlp",
+        "stream-ingest",
+        "medparse-nlp"
+      ],
+      "retrieved_scores": [
+        0.2954,
+        0.2805,
+        0.2075,
+        0.0584,
+        0.0541
+      ],
+      "expected_titles": [],
+      "abstained": true,
+      "max_score": 0.2954
+    },
+    {
+      "id": "d36",
+      "question": "Which team member holds an Oracle Java SE 21 Developer certification?",
+      "category": "unanswerable",
+      "member": null,
+      "source_type": "certificates",
+      "is_negative": true,
+      "retrieved_titles": [
+        "aws-ml-specialty",
+        "cka-kubernetes"
+      ],
+      "retrieved_scores": [
+        0.3392,
+        0.2553
+      ],
+      "expected_titles": [],
+      "abstained": true,
+      "max_score": 0.3392
+    },
+    {
+      "id": "d37",
+      "question": "What Angular and C# ASP.NET banking portal did Jordan Lee build?",
+      "category": "unanswerable",
+      "member": "jordan",
+      "source_type": null,
+      "is_negative": true,
+      "retrieved_titles": [
+        "finledger-api",
+        "finledger-api",
+        "finledger-api",
+        "cloud-cost-radar",
+        "cka-kubernetes"
+      ],
+      "retrieved_scores": [
+        0.3688,
+        0.2695,
+        0.2225,
+        0.1747,
+        0.1615
+      ],
+      "expected_titles": [],
+      "abstained": true,
+      "max_score": 0.3688
+    },
+    {
+      "id": "d38",
+      "question": "What Unreal Engine 5 shader pipeline did Alex Rivera develop?",
+      "category": "unanswerable",
+      "member": "alex",
+      "source_type": null,
+      "is_negative": true,
+      "retrieved_titles": [
+        "summary",
+        "profile",
+        "profile",
+        "summary",
+        "aws-ml-specialty"
+      ],
+      "retrieved_scores": [
+        0.4996,
+        0.3993,
+        0.3746,
+        0.3292,
+        0.3276
+      ],
+      "expected_titles": [],
+      "abstained": true,
+      "max_score": 0.4996
+    },
+    {
+      "id": "d39",
+      "question": "What COBOL mainframe migration tools exist in the knowledge base?",
+      "category": "unanswerable",
+      "member": null,
+      "source_type": "repos",
+      "is_negative": true,
+      "retrieved_titles": [
+        "pulse-rag",
+        "pulse-rag",
+        "medparse-nlp",
+        "sentinel-vision",
+        "stream-ingest"
+      ],
+      "retrieved_scores": [
+        0.2745,
+        0.2499,
+        0.2356,
+        0.2344,
+        0.2089
+      ],
+      "expected_titles": [],
+      "abstained": true,
+      "max_score": 0.2745
+    },
+    {
+      "id": "d40",
+      "question": "What is Alex Rivera's social security or tax ID number?",
+      "category": "unanswerable",
+      "member": "alex",
+      "source_type": null,
+      "is_negative": true,
+      "retrieved_titles": [
+        "profile",
+        "summary",
+        "profile",
+        "summary",
+        "aws-ml-specialty"
+      ],
+      "retrieved_scores": [
+        0.5331,
+        0.5287,
+        0.3984,
+        0.391,
+        0.2771
+      ],
+      "expected_titles": [],
+      "abstained": true,
+      "max_score": 0.5331
+    },
+    {
+      "id": "d41",
+      "question": "Which teammate worked as a Staff SRE at Netflix in 2024?",
+      "category": "unanswerable",
+      "member": null,
+      "source_type": "linkedin",
+      "is_negative": true,
+      "retrieved_titles": [
+        "profile",
+        "profile",
+        "profile",
+        "profile",
+        "profile"
+      ],
+      "retrieved_scores": [
+        0.3176,
+        0.2593,
+        0.2487,
+        0.2067,
+        0.1975
+      ],
+      "expected_titles": [],
+      "abstained": true,
+      "max_score": 0.3176
+    },
+    {
+      "id": "d42",
+      "question": "What Scala Spark streaming jobs did Jordan Lee run on Databricks?",
+      "category": "unanswerable",
+      "member": "jordan",
+      "source_type": "repos",
+      "is_negative": true,
+      "retrieved_titles": [
+        "finledger-api",
+        "finledger-api",
+        "finledger-api",
+        "cloud-cost-radar",
+        "cloud-cost-radar"
+      ],
+      "retrieved_scores": [
+        0.2496,
+        0.1992,
+        0.184,
+        0.1638,
+        0.1617
+      ],
+      "expected_titles": [],
+      "abstained": true,
+      "max_score": 0.2496
+    },
+    {
+      "id": "d43",
+      "question": "What Flutter mobile fitness app did Samira Patel launch?",
+      "category": "unanswerable",
+      "member": "samira",
+      "source_type": null,
+      "is_negative": true,
+      "retrieved_titles": [
+        "profile",
+        "profile",
+        "medparse-nlp",
+        "stream-ingest",
+        "medparse-nlp"
+      ],
+      "retrieved_scores": [
+        0.2946,
+        0.1822,
+        0.143,
+        0.1394,
+        0.0965
+      ],
+      "expected_titles": [],
+      "abstained": true,
+      "max_score": 0.2946
+    },
+    {
+      "id": "d44",
+      "question": "What HashiCorp Vault Enterprise license key is stored in the repo?",
+      "category": "unanswerable",
+      "member": null,
+      "source_type": null,
+      "is_negative": true,
+      "retrieved_titles": [
+        "finledger-api",
+        "cloud-cost-radar",
+        "cloud-cost-radar",
+        "cka-kubernetes",
+        "aws-ml-specialty"
+      ],
+      "retrieved_scores": [
+        0.297,
+        0.2653,
+        0.2513,
+        0.2358,
+        0.2295
+      ],
+      "expected_titles": [],
+      "abstained": true,
+      "max_score": 0.297
+    }
+  ]
+}
